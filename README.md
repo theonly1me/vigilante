@@ -127,7 +127,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: theonly1me/vigilante@v0.3.2
+      - uses: theonly1me/vigilante@v0.3.3
 ```
 <!-- x-release-please-end -->
 

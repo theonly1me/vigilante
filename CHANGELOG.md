@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3](https://github.com/theonly1me/vigilante/compare/v0.3.2...v0.3.3) (2026-11-30)
+
+
+### Fixes
+
+* **deps:** bump the crates group across 1 directory with 9 updates ([#48](https://github.com/theonly1me/vigilante/issues/48)) ([f6d16a3](https://github.com/theonly1me/vigilante/commit/f6d16a338dd000ac8dea478a3bff592bf196d37a))
+* **pnpm:** read project dependencies after the boot document ([#49](https://github.com/theonly1me/vigilante/issues/49)) ([6538b2d](https://github.com/theonly1me/vigilante/commit/6538b2df5c44c6b2aa30a8a8f717692f36ff893a))
+
 ## [0.3.2](https://github.com/theonly1me/vigilante/compare/v0.3.1...v0.3.2) (2026-10-18)
 
 
