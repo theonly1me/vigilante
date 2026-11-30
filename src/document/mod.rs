@@ -32,23 +32,21 @@ pub struct Located<'a> {
 
 impl Node {
     pub fn parse(text: &str) -> Result<Self, Error> {
-        Self::parse_strictly(text).or_else(|error| {
-            flow_lines::indent_flow_lines(text)
-                .and_then(|indented| Self::parse_strictly(&indented).ok())
-                .ok_or(error)
-        })
+        Ok(Self::from_document(documents(text)?.first()))
     }
 
-    fn parse_strictly(text: &str) -> Result<Self, Error> {
-        let documents =
-            MarkedYaml::load_from_str(text).map_err(|error| Error::new(error.to_string()))?;
-        Ok(documents.first().map_or(
-            Self {
+    pub fn parse_last(text: &str) -> Result<Self, Error> {
+        Ok(Self::from_document(documents(text)?.last()))
+    }
+
+    fn from_document(document: Option<&MarkedYaml>) -> Self {
+        document.map_or_else(
+            || Self {
                 line: 1,
                 value: Value::Empty,
             },
             convert,
-        ))
+        )
     }
 
     pub fn parse_json(text: &str) -> Result<Self, Error> {
@@ -82,6 +80,14 @@ impl Node {
             _ => None,
         }
     }
+}
+
+fn documents(text: &str) -> Result<Vec<MarkedYaml<'static>>, Error> {
+    MarkedYaml::load_from_str(text).or_else(|error| {
+        flow_lines::indent_flow_lines(text)
+            .and_then(|indented| MarkedYaml::load_from_str(&indented).ok())
+            .ok_or_else(|| Error::new(error.to_string()))
+    })
 }
 
 fn convert(node: &MarkedYaml) -> Node {

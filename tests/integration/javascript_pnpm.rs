@@ -46,7 +46,31 @@ pub fn expected_notes() -> Vec<String> {
 #[test]
 fn a_pnpm_lockfile_resolves_each_package_to_its_own_dependencies() {
     let registry = served();
-    let lockfile = registry.pnpm_lockfile(&[
+    let lockfile = project_lockfile(&registry);
+    let run = diff_with(Locked {
+        registry: &registry,
+        lockfile: ("pnpm-lock.yaml", &lockfile),
+    });
+
+    assert_eq!(notes(&report_of(&run)), expected_notes(), "{}", run.stderr);
+}
+
+#[test]
+fn a_pnpm_lockfile_with_a_boot_document_resolves_the_project_dependencies() {
+    let registry = served();
+    let project = project_lockfile(&registry);
+    let boot = "lockfileVersion: '9.0'\nimporters:\n  .:\n    configDependencies: {}\n";
+    let lockfile = format!("---\n{boot}---\n{project}");
+    let run = diff_with(Locked {
+        registry: &registry,
+        lockfile: ("pnpm-lock.yaml", &lockfile),
+    });
+
+    assert_eq!(notes(&report_of(&run)), expected_notes(), "{}", run.stderr);
+}
+
+fn project_lockfile(registry: &NpmRegistry) -> String {
+    registry.pnpm_lockfile(&[
         PnpmEntry {
             package: &RUNNER,
             dependencies: &[("spawner", "2.0.0")],
@@ -62,14 +86,7 @@ fn a_pnpm_lockfile_resolves_each_package_to_its_own_dependencies() {
             dependencies: &[],
             is_direct: true,
         },
-    ]);
-
-    let run = diff_with(Locked {
-        registry: &registry,
-        lockfile: ("pnpm-lock.yaml", &lockfile),
-    });
-
-    assert_eq!(notes(&report_of(&run)), expected_notes(), "{}", run.stderr);
+    ])
 }
 
 #[test]

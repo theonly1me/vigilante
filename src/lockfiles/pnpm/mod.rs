@@ -35,7 +35,7 @@ pub struct PnpmLockfile {
 
 impl PnpmLockfile {
     pub fn parse(text: &str) -> Result<Self, Error> {
-        let document = Node::parse(text)
+        let document = Node::parse_last(text)
             .map_err(|error| Error::new(format!("invalid pnpm lockfile: {error}")))?;
         let version = document
             .get("lockfileVersion")
